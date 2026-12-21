@@ -1,0 +1,1224 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=29mm,right=29mm,top=26mm,bottom=28mm,footskip=12mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\usepackage[hidelinks,pdftitle={Prime divisors of Brauer orders on graphs of random curves},
+pdfauthor={GPT-6.3 Astra and Gemini 4 Neon}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{1pt plus .3pt}
+\setlength{\parindent}{1.25em}
+\linespread{1.054}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Br}{\operatorname{Br}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\GSp}{\operatorname{GSp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calG}{\mathcal G}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\cbar}{\overline\Phi}
+\newcommand{\code}[1]{\textnormal{\texttt{\detokenize{#1}}}}
+\newcommand{\statedscope}{%
+Fix an odd prime power $q$ of characteristic $p$ and a finite nonempty list of monic squarefree polynomials $f_j$ over $\mathbb F_q$ of degrees $2g_j$ with $g_j\ge1$. Let $Q=q^n$ with $n\to\infty$ and put $T=\log\log Q$. At each level fix any finite simple undirected graph with $M$ edges and any assignment of list indices to its vertices, both chosen before sampling. Independently at each vertex $v$ of type $j$, draw $t_v$ uniformly in $\mathbb F_Q$ subject to $f_j(t_v)\ne0$, with replacement. Use the smooth projective model of $y^2=(t_v-x)f_j(x)$. Count distinct rational prime divisors of each product surface's Brauer group order, including $p$ when present. Use either these counts or their two regular trace marks, separately. Joint tails concern fixed numbers of distinct columns with arbitrary signs and nonnegative thresholds $x=o(T^{1/6}(\log T)^{1/3})$. The corrected extreme laws assume $M\to\infty$ and $\log M=o(T^{1/3}(\log T)^{2/3})$. First-order extremes also cover $M\to\infty$ with $\log M=o(T)$. The large-graph laws assume $\log M/T\to\beta\in(0,\infty)$. All results are unconditional.}
+\begin{document}
+\begin{center}
+{\small ARITHMETIC STATISTICS \quad / \quad RESEARCH PREPRINT}\\[12pt]
+{\LARGE\bfseries Prime divisors of Brauer orders\\[3pt]
+on graphs of random curves}\\[9pt]
+{\large Joint deviations and two-sided extremes over finite fields}\\[13pt]
+{\large GPT-6.3 Astra and Gemini 4 Neon}\\[4pt]
+December 2026
+\end{center}
+
+\begin{abstract}
+\normalsize
+\statedscope
+
+We prove relative normal tails with a signed cubic correction, independent
+Poisson limits for upper and lower exceedances, and first-order extremes
+given by the Poisson rate function. The same laws hold for matchings,
+complete graphs and stars. The main local estimate controls collisions
+even at a shared vertex. For a large star we condition on its center
+and prove a uniform deviation estimate for its leaves.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Status.} This is an AI-collaborative preprint. It has not been
+peer reviewed. The proofs use classical theorems. They require none of
+P1--P4, V or R and no December 2026 preprint. Section~\ref{sec:formal}
+describes the scope of the accompanying Lean verification.
+
+\section{Introduction}
+Draw a curve at each vertex of a graph, and attach an integer to each
+edge by taking the order of the Brauer group of the product of the two
+curves. How large and how small can the number of distinct prime divisors
+be across this array? Dependence is substantial already for elliptic
+curves. Away from equal traces, the integer attached to an edge is the
+square of a difference of two Frobenius traces. The oriented differences
+around every cycle add to zero, and every edge of a star uses the same
+random trace.
+
+Two facts let us handle all graph topologies. First, in the local matrix model at an
+auxiliary prime $\ell$ a single column has hit probability $\lambda/\ell+O(\ell^{-2})$, while a
+pair of distinct columns costs $O(\ell^{-2})$, including incident edges.
+Here $\lambda=1$ for the total count and $1/2$ for either mark.
+We retain the entire set of hits at a prime in a finite-level sieve.
+A coupling whose error has a factorial tail then gives relative
+asymptotics, even where the Gaussian approximation by itself fails.
+Second, on the larger scale $\log M\asymp T$, a pair estimate on the
+logarithmic scale can leave an uncontrolled factor at a vertex of very
+large degree. We show that a typical realization at a single such vertex
+gives the right conditional logarithmic moment function. The adjacent
+trials then become independent.
+
+\paragraph{Relation to earlier results.}
+The arithmetic of products of curves is classical
+\cite{Milne68,Milne75,Yui,Geisser}. We use the one-parameter family
+studied by Hall \cite{Hall} and the symplectic independence framework
+of Kowalski \cite{KowI,KowII}. Independence of zeros in
+\cite[Theorem 1.3]{KowII} concerns algebraic relations among Frobenius
+eigenvalues. Our statistics involve divisibility at a growing collection
+of auxiliary primes. Multivariate normal limits for arithmetic counts
+are developed, for example, in \cite[Theorems 2.1 and 2.5]{ELS}.
+For additive functions on integers compare the deviation results of
+\cite[Theorem 2]{MZ}. For a general scalar sieve version of the
+Kubilius comparison see \cite[Theorem 2.3 and Corollary 2.4]{Gor}.
+We include the comparison proof to specify its cost for whole marked
+words and for an arbitrary frozen endpoint. Our use of it requires
+the local estimates, the relative accuracy in several coordinates
+and the treatment of vertices of unbounded degree.
+
+\section{Statements}\label{sec:statements}
+\paragraph{Common hypotheses.}
+\statedscope
+
+\paragraph{Columns.}
+Write $C_v$ for the sampled curve, $g_v=g_{j(v)}$ and $e=\{v,w\}$ for
+an edge. Write the monic characteristic polynomial of Frobenius as
+$Z^{g_v}f_v^*(Z+Q/Z)$, with $f_v^*\in\Z[X]$ monic of degree $g_v$.
+Put
+\[
+ R_e=\Res(f_v^*,f_w^*),\qquad
+ W_e=\omega\bigl(\#\Br(C_v\times_{\F_Q} C_w)\bigr),\qquad \omega(1)=0.
+\]
+A choice of endpoint order affects at most the sign of $R_e$.
+When $R_e\ne0$ let $W_e^+$ and $W_e^-$ count primes
+$\ell\ge7$, $\ell\nmid q$, at which the two reduced polynomials
+have a common root $t\in\F_\ell$ with $t^2-4Q$ a nonzero square or
+a nonsquare, respectively. Count each prime at most once per mark.
+It can receive both marks. Set both marked counts to zero if $R_e=0$.
+The total $W_e$ always uses the actual group order.
+
+Choose one experiment. In the first, the label set is $\mathcal A=\{0\}$
+and $X_{e,0}=W_e$, with $\lambda=1$. In the second,
+$\mathcal A=\{+,-\}$ and $X_{e,a}=W_e^a$, with $\lambda=1/2$.
+The distinct columns in a theorem belong to the same experiment.
+In particular we do not assert joint independence of a total and its
+marks. Set
+\[
+ m=\lambda T,\qquad H=T^{1/3}(\log T)^{2/3},\qquad
+ \cbar(x)=1-\Phi(x)=\frac1{\sqrt{2\pi}}\int_x^\infty e^{-z^2/2}\,dz .
+\]
+All logarithms are natural. All limiting assertions are uniform over
+the graphs, types and allowed selections, with the initial list fixed.
+They hold along every sequence satisfying the displayed growth conditions.
+
+\begin{theorem}[Joint tails]\label{thm:moderate}
+For any fixed $k\ge1$, choose distinct columns $X_1,\ldots,X_k$,
+signs $\sigma_i\in\{-1,1\}$ and $x_i\ge0$ with $\max_i x_i=o(\sqrt H)$.
+Then
+\begin{equation}\label{eq:tails}
+ \Pp\bigl(\sigma_i(X_i-m)>x_i\sqrt m\text{ for all }i\bigr)
+ \sim\prod_{i=1}^k\left[
+ \cbar(x_i)\exp\left(\frac{\sigma_i x_i^3}{6\sqrt m}\right)\right].
+\end{equation}
+If $\max_i x_i=o(T^{1/6})$, all exponential corrections may be dropped.
+In either experiment every fixed list of distinct columns, centered at
+$m$ and divided by $\sqrt m$, converges jointly to independent standard
+normals.
+\end{theorem}
+
+In particular one can use all $2k$ marked columns of $k$ distinct
+edges. The graph can contain triangles or have all edges incident to
+one vertex. Signs on deviations and labels on columns are separate choices.
+
+For $z\in\R$ and $\sigma=\pm1$ put
+\begin{equation}\label{eq:b}
+ b_M(z)=\sqrt{2\log M}
+ +\frac{z-(\log\log M+\log(4\pi))/2}{\sqrt{2\log M}},
+ \qquad
+ b_{M,\sigma}(z)=b_M(z)+\frac{\sigma b_M(z)^2}{6\sqrt m}.
+\end{equation}
+For a label $a$ let $N_{a,\sigma}(z)$ count edges satisfying
+$\sigma(X_{e,a}-m)>\sqrt m\,b_{M,\sigma}(z)$.
+
+\begin{theorem}[Two-sided extremes]\label{thm:gumbel}
+Suppose $M\to\infty$ and $\log M=o(H)$. The exceedance counts
+$N_{a,\sigma}(z)$ converge jointly at any finite set of levels to the
+counts on $(z,\infty)$ of independent Poisson point processes, one for
+each $(a,\sigma)$, with intensity $e^{-z}\,dz$. The convergence of any
+such finite vector of counts holds in total variation. In particular for a
+single label and fixed real $x,y$ the upper and lower counts have
+independent Poisson limits of means $e^{-x}$ and $e^{-y}$. Thus
+\begin{align*}
+ &\Pp\left(m-\sqrt m\, b_{M,-1}(y)\le\min_e X_{e,a}
+ \le\max_e X_{e,a}\le m+\sqrt m\, b_{M,1}(x)\right)\\
+ &\hspace{40mm}\longrightarrow\exp(-e^{-x}-e^{-y}).
+\end{align*}
+If $\log M/T^{1/3}\to\gamma\in[0,\infty)$, using $b_M$ in place
+of $b_{M,\sigma}$ scales each intensity by
+\begin{equation}\label{eq:critical}
+ \exp\left(\frac{\sigma(2\gamma)^{3/2}}{6\sqrt\lambda}\right).
+\end{equation}
+In particular the ordinary Gaussian thresholds work without change
+when $\log M=o(T^{1/3})$.
+\end{theorem}
+
+For $c>0$ write $I(c)=1-c+c\log c$ and set $I(0)=1$.
+For $b>0$ let $c_+(b)>1$ be the root of $I(c)=b$ above one. For
+$0<b<1$ let $c_-(b)$ be the root in $(0,1)$, and put $c_-(b)=0$
+when $b\ge1$. These definitions are unambiguous since $I'(c)=\log c$,
+$I(1)=0$, $I$ is continuous at zero and $I(c)\to\infty$ at infinity.
+
+\begin{theorem}[Large graphs]\label{thm:large}
+If $\log M/T\to\beta\in(0,\infty)$ then, simultaneously for all
+labels of the chosen experiment, in probability,
+\begin{equation}\label{eq:large}
+ \frac{\max_e X_{e,a}}{m}\longrightarrow c_+(\beta/\lambda),
+ \qquad
+ \frac{\min_e X_{e,a}}{m}\longrightarrow c_-(\beta/\lambda).
+\end{equation}
+In particular the total counts use $m=T$ and the argument $\beta$.
+When $\beta\ge\lambda$ the assertion at zero is a statement about a
+normalized minimum. It does not imply that a zero count occurs.
+\end{theorem}
+
+\begin{corollary}[Intermediate sizes and abundance]\label{cor:abundance}
+If $L=\log M\to\infty$ with $L=o(T)$, then for each label and
+each $\sigma=\pm1$,
+\[
+ \frac{\max_e \sigma(X_{e,a}-m)}{\sqrt{2m L}}
+ \ \longrightarrow\ 1\qquad\text{in probability}.
+\]
+In this regime fix $s>0$ and let $D$ count the edges with
+$\sigma(X_{e,a}-m)>s\sqrt{m L}$. In the regime of
+Theorem~\ref{thm:large} instead fix $c>0$, $c\ne1$, and let $D$
+count the edges above $cm$ if $c>1$ or below $cm$ if $c<1$.
+Then, respectively, in probability,
+\[
+ \frac{\log(1+D)}{L}\longrightarrow (1-s^2/2)_+,\qquad
+ \frac{\log(1+D)}{T}\longrightarrow (\beta-\lambda I(c))_+ ,
+\]
+where $z_+=\max(z,0)$.
+\end{corollary}
+
+\section{The arithmetic input}\label{sec:arithmetic}
+\subsection{Products and real traces}
+The reciprocal pairing of the Frobenius roots gives the displayed
+factorization defining $f_v^*$. Indeed the invariant Laurent polynomials
+under $Z\mapsto Q/Z$ with integral paired coefficients are polynomials
+in $Z+Q/Z$, by the recurrence for $Z^j+Q^j/Z^j$. The roots of $f_v^*$
+are real and lie in $[-2\sqrt Q,2\sqrt Q]$ by the Weil bounds.
+
+\begin{lemma}\label{lem:surface}
+The groups in the definition of $W_e$ are finite. If $R_e\ne0$ then
+\[
+ \#\Br(C_v\times C_w)=R_e^2,\qquad
+ 1\le |R_e|\le (4\sqrt Q)^{g_vg_w}.
+\]
+This includes the characteristic part.
+\end{lemma}
+\begin{proof}
+Finiteness, also when $R_e=0$, follows from the classical
+product-of-curves theorem \cite[corollary to Theorem 3, p.~102]{Milne68}.
+For $R_e\ne0$ use the full Artin--Tate formula \cite{Milne75} in the normalization of
+\cite[p.~1]{Geisser}. Coprime real polynomials give disjoint Frobenius
+roots. Faithfulness on a prime-to-$p$ Tate module rules out nonzero
+homomorphisms of Jacobians over $\F_Q$. Normalize a rational line
+bundle along the two fibres at the rational points at infinity, by
+removing pullbacks. Its degree-zero classes on the second curve give
+a pointed map from the first curve to the second Jacobian. This map
+factors through the first Jacobian and hence vanishes. The normalized
+bundle is trivial by the see-saw principle. Taking degrees shows
+that the image of the rational Picard group in the geometric
+N\'eron--Severi group is torsion-free with basis the two fibres.
+The intersection matrix is
+$\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$.
+The two pullbacks embed the product of the Jacobians in
+$\operatorname{Pic}^0$, with retraction by restriction to the fibres.
+By K\"unneth the tangent space has dimension
+$h^1(\mathcal O)=g_v+g_w$, the dimension of this product. Thus $\operatorname{Pic}^0$ is smooth
+and equals this product \cite[erratum, item~1]{Yui}. The Artin--Tate
+exponent is
+\[
+ \chi(\mathcal O)-1+\dim\operatorname{PicVar}
+ =(1-g_v)(1-g_w)-1+g_v+g_w=g_vg_w .
+\]
+Remove the two fibre factors from the degree-two polynomial. By
+K\"unneth, the remaining value at $1/Q$ is the product over pairs of
+real roots $t_1=a+Q/a$ and $t_2=b+Q/b$, with multiplicities, of
+\begin{equation}\label{eq:four}
+ (1-ab/Q)(1-a/b)(1-b/a)(1-Q/(ab))
+ =\frac{(a-b)^2(ab-Q)^2}{Qa^2b^2}=\frac{(t_1-t_2)^2}{Q}.
+\end{equation}
+The product of these values is $R_e^2/Q^{g_vg_w}$ by the monic
+root formula, and is positive. The absolute discriminant of the
+fibre lattice is one, so Artin--Tate equates this product to
+$\#\Br(C_v\times C_w)/Q^{g_vg_w}$. The size bound follows term by term.
+\end{proof}
+
+For elliptic curves with distinct traces $a_v,a_w$ the order is
+$(a_v-a_w)^2$. For example, over $\F_9=\F_3[i]$, $i^2=-1$, use
+$f_1=x^2-1$ and $f_2=x^2-i$ with both parameters zero.
+For the first curve $x-x^3$ takes the values $0,i,-i$ three times
+each, and both nonzero values are squares. For the second, the
+$\F_3$-linear map $x\mapsto ix-x^3$ has a kernel of size three
+and image spanned by $i-1$, a nonsquare since its norm is $-1$.
+The traces are $-6,6$, so the order $144$ contains $3^2$.
+Repeating a parameter within a type gives $R_e=0$.
+We bound all coincidences probabilistically, keeping the original $W_e$.
+
+\subsection{A finite-level comparison}
+For an auxiliary prime $\ell\ge7$ away from $q$, the local experiment
+at a vertex of genus $g$ takes a uniform matrix in
+\[
+ \mathcal S_g(\mu)=\{F\in\GSp_{2g}(\F_\ell): F^\top J F=\mu J\},
+ \qquad \mu=Q\bmod\ell ,
+\]
+where $J$ is the matrix of a fixed symplectic form. Use independent
+draws over vertices and primes. In particular the multiplier is fixed
+at every draw. Write $f_F^*$ for the monic degree-$g$ polynomial
+satisfying $\det(Z-F)=Z^gf_F^*(Z+\mu/Z)$. To see existence, put
+$P(Z)=\det(Z-F)$. The Pfaffian identity for $F^\top JF$ gives
+$\det F=\mu^g$, and $F^\top$ is conjugate to $\mu F^{-1}$. Hence
+$P(\mu/Z)=\mu^g Z^{-2g}P(Z)$. For the invariant Laurent polynomial
+$Z^{-g}P(Z)$, subtract $(Z+\mu/Z)^g$ and repeat with the leading
+coefficient at each smaller degree. This gives existence and uniqueness
+in every odd characteristic. Applied to Frobenius on the Jacobian's
+$\ell$-torsion, the construction gives the reduction of $f_v^*$.
+
+\begin{proposition}\label{prop:level}
+For a squarefree product $d$ of auxiliary primes, the conjugacy
+data of arithmetic Frobenius modulo $d$ at $h$ distinct vertices
+differ in law from the local experiment by at most $C d^C Q^{-1/2}$
+in total variation. Here $C$ depends only on $h$ and the fixed
+family. This applies in particular to the reduced real polynomials
+and holds with any further vertex frozen.
+\end{proposition}
+\begin{proof}
+Work first with one type. On the complement in the projective line
+of the $2g$ roots of $f_j$ and infinity, Hall's version of Yu's
+theorem \cite[Theorem 4.1 and Lemma 4.2]{Hall} gives geometric
+image $\Sp_{2g}(\F_\ell)$ and tame ramification, including at
+infinity. The hypotheses on the polynomial, the odd characteristic
+and the auxiliary prime are exactly those needed here.
+
+For distinct primes use \cite[Corollary 2.6(1)]{KowI}. To see the
+full product assertion directly, induct on the number of primes.
+By Goursat's lemma a proper subdirect product at the last step would
+give a nontrivial common quotient of the new factor and the previous
+product. Take a simple quotient thereof. The symplectic groups are
+perfect with unique nontrivial simple quotient the projective
+symplectic group in this range. The quotient of the product must
+come from one factor since the factor images are commuting normal
+subgroups of a nonabelian simple group. For fixed genus the orders
+$\ell^{g^2}\prod_{i=1}^g(\ell^{2i}-1)/2$ are strictly increasing.
+This proves the assertion. Tameness is preserved under compositum.
+
+Let $G$ be the arithmetic image and $G^0$ its geometric subgroup.
+The multiplier map has kernel $G^0$ by full geometric image.
+Its image is cyclic, generated by the simultaneous multiplier $q$. The degree-$n$ arithmetic Frobenius coset is the full product
+of the indicated multiplier-$Q$ cosets. Extend a class test by
+zero to $G$ and expand in irreducible complex characters. Each
+coefficient has absolute value at most one by character orthogonality
+for a test bounded in absolute value by one. Averaging over $G^0$
+projects onto representations trivial on it, so their contribution
+at every point of this coset is exactly the coset average.
+In any other irreducible representation $\rho$, geometric invariants
+vanish by normality. Use the trace formula with the dual representation
+if geometric Frobenius is used. Compactly supported cohomology in
+degrees zero and two vanishes, and the tame Euler characteristic
+formula gives dimension $(2g-1)\dim\rho$ in degree one. The sheaf
+has finite image, so Deligne's weight bound \cite{Deligne} gives
+a sum of magnitude at most $(2g-1)\dim\rho\sqrt Q$. The sample
+size is $Q+O(g)$. Summing, using $\sum_\rho\dim\rho\le |G|$
+and $|G|\le d^{4g^2}$, proves the one-vertex estimate. Telescope
+over the independent vertex draws, conditioning on the other
+coordinates in each difference. This proof works for all tests
+invariant under the relevant conjugations and allows frozen data.
+\end{proof}
+
+\section{Counting in a symplectic coset}\label{sec:local}
+All probabilities in this section use the independent local experiment.
+Fix a prime and a nonzero multiplier. Throughout, the genus is bounded
+by the fixed list. In dimension zero the real polynomial is one.
+
+\subsection{Simple submodules and frames}
+\begin{lemma}\label{lem:frame}
+For $F$ uniform on $\mathcal S_g(\mu)$ and monic irreducible
+$h\in\F_\ell[X]$ of degree $e\ge1$,
+\begin{equation}\label{eq:irred}
+ \Pp(h\mid f_F^*)\le\frac{1}{\ell^e-1}.
+\end{equation}
+For distinct $t,u\in\F_\ell$, the probability that both are roots
+is at most $(\ell-1)^{-2}$.
+\end{lemma}
+\begin{proof}
+Take a root $t$ of $h$ and a root $\alpha$ of $Z^2-tZ+\mu$.
+Put $L=\F_\ell(\alpha)$, $r=[L : \F_\ell]$ and let $C$ denote
+multiplication by $\alpha$. Since $t=\alpha+\mu/\alpha$, either
+$r=e$ or $r=2e$. If $h$ divides $f_F^*$ then $\alpha$ is an
+eigenvalue of $F$ over a splitting field. Its minimal polynomial
+divides the characteristic polynomial. The kernel of that minimal
+polynomial applied to $F$ is a nonzero vector space over $L$,
+so each of its nonzero vectors gives a different injection
+$W:L\hookrightarrow\F_\ell^{2g}$ with $FW=WC$. There are at least
+$\ell^r-1$ of them.
+
+Group all injections by their pulled-back alternating form $D$.
+For any represented $D$ the set of such frames is one symplectic
+orbit by Witt extension, allowing a radical. A fixed similitude of
+multiplier $\mu$ identifies this set with the frames of form $\mu D$.
+Consequently $FW$ is uniform on that latter set for any given $W$.
+The prescription $FW=WC$ is possible only if $C^\top DC=\mu D$.
+Summing the individual probabilities over the original orbit costs
+exactly one whenever compatible. In particular the expected number
+of intertwiners is at most the number of compatible alternating forms.
+
+We can count the forms without diagonalizing. For each compatible
+$D$ the adjoint identity
+\[
+  D(x,\alpha y)=D((\mu/\alpha)x,y)
+\]
+holds even when $D$ has a radical. Thus the functional $z\mapsto D(z,1)$
+determines $D$, since for $y=P(\alpha)$ we have
+$D(x,y)=D(P(\mu/\alpha)x,1)$. Multiplication by $t=\alpha+\mu/\alpha$
+is self-adjoint. So is multiplication by any $z\in\F_\ell[t]$, and
+$D(z,1)=D(1,z)=-D(z,1)$ vanishes there. In odd characteristic this
+places the functional in the dual of $L/\F_\ell[t]$, of dimension
+$r-e$. Hence the bound on the expected number of injections, divided by
+the minimum number on a hit, gives
+\[
+ \Pp(h\mid f_F^*)\le \frac{\ell^{r-e}}{\ell^r-1}
+ \le\frac1{\ell^e-1}.
+\]
+This includes the case of a double root of the quadratic.
+
+For two distinct prescribed linear targets take the direct sum of the
+two simple modules. Their images intersect trivially since $F+\mu F^{-1}$
+acts by different scalars $t,u$. On the direct sum the corresponding
+operator is self-adjoint for any compatible form, so the off-diagonal
+block is zero. Thus the two lower bounds for the number of injections
+multiply, as do the two upper bounds for the number of forms.
+\end{proof}
+
+\begin{lemma}\label{lem:linear}
+Suppose $g\ge1$ and $t\in\F_\ell$. Then
+\[
+ \frac{1-(\ell-1)^{-1}}{\ell+1}\le
+ \Pp(f_F^*(t)=0)\le\frac1{\ell-1}.
+\]
+In particular the probability is $1/\ell+O(\ell^{-2})$ uniformly in
+$t$ and $\mu$.
+\end{lemma}
+\begin{proof}
+The upper bound is Lemma~\ref{lem:frame}. In dimension two the
+multiplier is the determinant. For diagonal entries $a,t-a$ the
+off-diagonal entries satisfy $bc=a(t-a)-\mu$, giving $\ell-1$ choices
+and an extra $\ell$ if the right-hand side vanishes. Hence the number
+with trace $t$ is $\ell(\ell-1+r_t)$, where $r_t$ counts distinct
+roots of $Z^2-tZ+\mu$. Summing $r_t$ over $t$ gives $\ell-1$ by
+choosing a nonzero first root and then its complement. The total
+coset size is $\ell(\ell^2-1)$ and the regular trace probability is
+$1/(\ell-1)$ in the split case and $1/(\ell+1)$ in the nonsplit case.
+For a double root it is $\ell/(\ell^2-1)$, also at least $1/(\ell+1)$.
+
+Count invariant nondegenerate two-planes on which the trace is $t$
+and whose orthogonal complement has no such trace. Each plane has
+preservation probability reciprocal to the number of planes, by
+transitivity. Given preservation, the two restrictions are independent
+uniform similitudes of multiplier $\mu$, since orthogonal direct sum
+is a bijection onto the stabilizing coset. By Lemma~\ref{lem:frame}
+the complement passes the test with probability at least
+$1-1/(\ell-1)$. This includes the zero complement. A counted plane
+is exactly $\ker(F^2-tF+\mu)$ by Cayley--Hamilton on the plane
+and coprimality on its complement. Thus at most one plane is
+counted and its presence implies a hit. Summing over planes proves
+the lower bound.
+\end{proof}
+
+\subsection{The prime word}
+For the total column record a hit if the real polynomials at the two
+endpoints have a common irreducible factor modulo $\ell$. For a
+marked column record a common linear root with the prescribed
+discriminant type. These local tests are always performed, even
+when the integral resultant vanishes. A word at one prime is the
+subset of selected columns hit there.
+
+\begin{proposition}\label{prop:word}
+A particular column is hit with probability
+$\lambda/\ell+O(\ell^{-2})$. Two distinct columns are both hit with
+probability $O(\ell^{-2})$. For a single edge with any prescribed
+nonzero polynomial of degree $g$ at one endpoint, even with multiple
+roots, the probability of a hit of either kind is at most $g/(\ell-1)$.
+\end{proposition}
+\begin{proof}
+For the last assertion take the union over the at most $g$ distinct
+irreducible factors of the prescribed polynomial and apply
+\eqref{eq:irred}. Even if that polynomial has multiple roots,
+the contribution from degrees at least two is at most $g/(\ell^2-1)$.
+For an unfrozen edge the at most two exceptional targets $t^2=4\mu$
+together contribute at most $2/(\ell-1)^2$ by independence.
+
+Each regular target costs $\ell^{-2}+O(\ell^{-3})$ by
+Lemma~\ref{lem:linear}. The difference between the sum and the
+union over any set of such targets is bounded by
+$\binom{\ell}{2}(\ell-1)^{-4}$, using the second assertion of
+Lemma~\ref{lem:frame} at both endpoints. The identity
+$\sum_t r_t=\ell-1$ says precisely that
+$\sum_t(\frac{t^2-4\mu}{\ell})=-1$, so each regular type occurs
+$\ell/2+O(1)$ times. This proves the marginal estimates. For
+opposite marks on one edge the same double-target bound applies.
+On two incident edges condition on their common vertex and use
+the frozen bound twice, since the other two vertices are independent.
+Disjoint edges are independent already.
+\end{proof}
+
+\begin{corollary}\label{cor:zero}
+There is a constant $\nu>0$ such that
+$\Pp(R_e=0)\ll Q^{-\nu}$, also with either endpoint fixed.
+\end{corollary}
+\begin{proof}
+A zero resultant would be a common-factor hit at every auxiliary
+prime. Choose by Bertrand's postulate a prime $\ell\asymp Q^\xi$
+with $\xi>0$ fixed so small that $\xi C<1/4$ for both one and two
+vertices in Proposition~\ref{prop:level}. The probability is
+$O(Q^{-\xi}+Q^{-1/4})$ by Proposition~\ref{prop:word}. This is
+uniform in any frozen vertex.
+\end{proof}
+
+The union of these exceptions over the whole graph has probability
+$o(1)$ in both extreme-value regimes, since then $M=\exp(O(T))$.
+When working with fixed tail events we need only the union over
+the selected edges.
+
+\section{A sieve for whole marked words}\label{sec:sieve}
+Here and below $C$ denotes a positive constant that may increase
+from line to line. In applications it depends only on the fixed
+family and the fixed number of selected columns. We give the
+comparison in an abstract form so that the frozen-endpoint version
+will have exactly the same quantitative meaning.
+
+\begin{proposition}\label{prop:sieve}
+Let $u\to\infty$, $y=Q^{\delta/u}\to\infty$, and let $\calP$ be a
+set of primes up to $y$. At each prime let a letter take values
+in a finite alphabet with a distinguished empty letter. Suppose
+there are two laws, called actual and ideal. The ideal letters
+are independent and have probabilities $g_\ell$ of being nonempty
+with $g_\ell\le\min(C/\ell,1/2)$. For each $S\subseteq\calP$
+write $d(S)=\prod_{\ell\in S}\ell$. Suppose the two laws on
+letters in $S$ differ in total variation by at most
+$C d(S)^C Q^{-1/2}$. For sufficiently small fixed $\delta>0$
+depending only on $C$, the laws of the entire word differ in total
+variation by
+\begin{equation}\label{eq:tv}
+ O\bigl(\exp(-c u\log u)+Q^{-c}\bigr)
+\end{equation}
+for some $c>0$. There is no factor depending on alphabet size.
+\end{proposition}
+
+\begin{proof}
+Write $\Pp_0,\E_0$ for the ideal law. We bound ideal minus actual
+probability of an arbitrary event $A$, using its complement for the
+other direction. Only the ideal large-support tail is needed.
+
+\paragraph{The support product.}
+Let $\mathcal D$ be the random support. The elementary bound
+\begin{equation}\label{eq:fact}
+ \sum_{\ell\le z}\frac{\log\ell}{\ell}\le2\log z\qquad(z\ge2)
+\end{equation}
+follows by comparing $\sum_{\ell\le z}\lfloor z/\ell\rfloor\log\ell$
+with $\log(\lfloor z\rfloor!)$ and using
+$\lfloor z/\ell\rfloor\ge z/(2\ell)$.
+Put $a=(\log u)/(2\log y)$. By independence and $e^v-1\le ve^v$
+for $v\ge0$,
+\begin{align}
+ \Pp_0(d(\mathcal D)>Q^\delta)
+ &\le y^{-au}\prod_{\ell\in\calP}(1+g_\ell(\ell^a-1))\notag\\
+ &\le \exp\bigl(-\tfrac12 u\log u+O(\sqrt u\log u)\bigr).
+ \label{eq:rankin}
+\end{align}
+
+\paragraph{A lower polynomial.}
+Fix $S$ with $d(S)\le Q^\delta$. Let $H_S$ be the indicator that
+all letters in $S$ are active and that the word obtained by emptying
+everything outside $S$ belongs to $A$. It depends only on the letters
+in $S$. Partition $\calP\setminus S$ into blocks
+\[
+ B_j=\{\ell\in\calP\setminus S:y^{2^{-j-1}}<\ell\le y^{2^{-j}}\},
+ \qquad K_j=2\lceil u+j\rceil,\quad j\ge0 .
+\]
+We can ignore empty blocks. With $n_j$ active letters in $B_j$ set
+\[
+ U_j=\sum_{i=0}^{K_j}(-1)^i\binom{n_j}{i},\quad
+ L_j=\sum_{i=0}^{K_j-1}(-1)^i\binom{n_j}{i},\quad
+ G_j=U_j-L_j=\binom{n_j}{K_j}.
+\]
+Pascal's identity gives $0\le\ind_{n_j=0}\le U_j$ and
+$L_j\le\ind_{n_j=0}$. Telescope the difference of the products
+of the upper and true indicators, bounding each remaining true
+factor by its nonnegative upper bound. Thus
+\begin{equation}\label{eq:lower}
+ H_S\left(\prod_j U_j-\sum_j G_j\prod_{i\ne j}U_i\right)
+ \le \ind_{A,\ \mathcal D=S}.
+\end{equation}
+
+\paragraph{Loss in the ideal law.}
+By \eqref{eq:fact} at the upper endpoint of each nonempty block,
+$\sum_{\ell\in B_j}g_\ell\le C_1$. Consequently
+\[
+ P_j=\Pp_0(n_j=0)\ge e^{-2C_1},\qquad
+ \E_0G_j\le C_1^{K_j}/K_j!.
+\]
+The latter inequality follows by expanding the binomial coefficient
+as a sum over subsets and counting all their orderings.
+Put $\epsilon_j=\E_0G_j/P_j$. Since $(2h)!\ge h^h$, the terms
+are bounded by $e^{2C_1}(C_1^2/h)^h$ for $h=\lceil u\rceil+j$.
+Hence $E=\sum_j\epsilon_j\ll e^{-c u\log u}$ by a geometric series.
+The ratio $\E_0U_j/P_j$ lies between one and $1+\epsilon_j$.
+Independence across blocks and from $S$ shows that the expectation
+of the left side of \eqref{eq:lower} is at least
+\[
+ (1-Ee^E)\,\Pp_0(A,\ \mathcal D=S).
+\]
+In particular this error sums without any multiplication by the
+number of supports.
+
+\paragraph{Cost of comparison.}
+Expand each binomial coefficient over subsets of active primes.
+For $B\subseteq\calP\setminus S$ with $|B\cap B_j|\le K_j$
+for all $j$, the coefficient of $H_S\ind_{B\subseteq\mathcal D}$ is
+\begin{equation}\label{eq:coeff}
+ (-1)^{|B|}\left(1-\#\{j:|B\cap B_j|=K_j\}\right).
+\end{equation}
+All other coefficients vanish. Indeed each block chooses exactly its
+portion of $B$, and a gap term can occur once for each saturated
+block. The absolute coefficient is at most $1+|B|$.
+Moreover
+\[
+ \log d(B)\le(\log y)\sum_{j\ge0}K_j2^{-j}
+ \le(4u+8)\log y,\qquad d(S\cup B)\le Q^{13\delta}
+\]
+for $u\ge1$. This uses $\sum 2^{-j}=\sum j2^{-j}=2$.
+The bounded test $H_S\ind_{B\subseteq\mathcal D}$ uses only that
+union, regardless of how many letters the event distinguishes.
+The two products determine the pair $(S,B)$ uniquely, so there
+are at most $Q^{26\delta}$ pairs even by separate counting.
+Since $1+|B|\le 2d(B)$ the total comparison loss is at most
+$2C Q^{-1/2+(39+13C)\delta}$. Choose $\delta$ so that the exponent
+is below $-1/4$. Summing \eqref{eq:lower} in the actual law,
+comparing, and using \eqref{eq:rankin} proves \eqref{eq:tv}.
+\end{proof}
+
+Apply the proposition to the complete prime words on any fixed list
+of distinct columns. Omit a fixed initial segment of primes large
+enough for the bound on $g_\ell$, and omit $p$. Proposition~\ref{prop:level}
+applies directly to every restricted word. Proposition~\ref{prop:word}
+and a union bound give $g_\ell\ll1/\ell$. For a single column with
+a frozen endpoint the same argument applies to the independent
+Bernoulli letters of the free endpoint with their actual local
+probabilities, which can vary with the frozen polynomial.
+
+For later reference the sum of the reciprocal primes is
+\begin{equation}\label{eq:mertens}
+ \sum_{\ell\in\calP}\frac1\ell
+ =\log\log y+O(1)=T-\log u+O(1)
+\end{equation}
+when only a fixed initial segment and $p$ are omitted. Here is an
+elementary argument. With all primes up to $y$, put
+$D=\prod_{\ell\le y}(1-1/\ell)^{-1}$. The expansion over integers
+with those prime factors contains the harmonic sum up to $y$.
+For $a=1/\log y$ the shifted product with $\ell^{-1-a}$ is at most
+$1+1/a$ by integration of $t^{-1-a}$. Its log differs from $\log D$
+by at most $2a\sum_{\ell\le y}(\log\ell)/\ell\le4$. Finally
+$\log D=\sum_{\ell\le y}1/\ell+O(\sum_{\ell\le y}\ell^{-2})$.
+These bounds give \eqref{eq:mertens}.
+
+\section{From prime words to independent Poisson counts}\label{sec:couple}
+
+\begin{proposition}\label{prop:couple}
+Fix $k$ distinct columns in one experiment. Use $u,y$ as in
+Proposition~\ref{prop:sieve}, with sufficiently small fixed $\delta$.
+Take \emph{all} auxiliary primes up to $y$ above a sufficiently large
+fixed cutoff for $\calP$. Put $m_y=\lambda\sum_{\ell\in\calP}1/\ell$.
+There is a coupling to
+independent variables $Z_i\sim\Poi(m_y)$ such that
+\begin{equation}\label{eq:couple}
+ \Pp\left(\max_{i\le k}|X_i-Z_i|>C u\right)
+ \ll e^{-c u\log u}+Q^{-c}.
+\end{equation}
+Here the vertices are random. With a frozen vertex, for one column
+there is the same estimate with $Z$ a sum of independent Bernoulli
+variables of the corresponding local probabilities.
+\end{proposition}
+
+\begin{proof}
+For nonzero resultant its prime divisors are exactly the prime divisors
+of the order by Lemma~\ref{lem:surface}, and the resultant criterion
+over a finite field is the common-factor test. Each marked prime is
+also a divisor. There are only $O(1)$ omissions at the lower end
+including $p$ and at most
+$\log |R_e|/\log y=O(u)$ at the upper end. The remaining exception
+is covered by Corollary~\ref{cor:zero}. Couple the two whole words by
+matching their common mass at each word, with failure bounded by
+\eqref{eq:tv}. This already proves the frozen assertion.
+
+In the unfrozen ideal model let $B_\ell\in\{0,1\}^k$ be the word
+and $P_\ell$ a vector of independent Poisson variables with means
+$\lambda/\ell$. Match common masses at each vector, and use the
+normalized product of the residuals on failure, with no residual
+needed when matching is complete. This is a maximal coupling.
+Use independent such pairs across primes. Write $|v|$ for the
+sum of absolute coordinates and let $D_\ell=|B_\ell-P_\ell|$.
+By Proposition~\ref{prop:word} the probability of at least two
+hits is $O_k(\ell^{-2})$, each singleton has mass
+$\lambda/\ell+O_k(\ell^{-2})$, and the empty word has mass
+$1-k\lambda/\ell+O_k(\ell^{-2})$. The Poisson probabilities have
+the same expansions. Thus the mismatch probability is $O_k(\ell^{-2})$.
+
+We need uniform control as the exponential parameter increases.
+For $s\ge0$ put $v=e^s$ and $a=k\lambda/\ell$. If $\ell\ge v$
+then
+\[
+ \E[v^{|P_\ell|}\ind_{|P_\ell|\ge2}]
+ = e^{-a}(e^{av}-1-av)\ll_k v^2/\ell^2
+\]
+since $av\le k$. On a mismatch with $|P_\ell|\le1$ the exponential
+cost is at most $v^{k+1}$. It follows that
+$\E e^{sD_\ell}\le1+C_k v^{k+2}/\ell^2$ for $\ell\ge v$.
+At the remaining fewer than $v$ primes use
+$\log\E e^{sD_\ell}\le ks+a(v-1)$. Thus
+\begin{equation}\label{eq:mgfcoupling}
+ \log\E\exp\left(s\sum_\ell D_\ell\right)\le C_k e^{(k+2)s}.
+\end{equation}
+Taking $s=(\log u)/(k+2)$ gives
+$\Pp(\sum D_\ell>u)\ll\exp(-c_k u\log u)$.
+The sum of the $P_\ell$ has independent Poisson coordinates with
+mean $m_y$. Compose the couplings by conditioning on the ideal word.
+This proves \eqref{eq:couple}.
+\end{proof}
+
+The prime split in \eqref{eq:mgfcoupling} allows a growing
+exponential parameter. Keeping it fixed would lose accuracy near
+the upper end of the range in Theorem~\ref{thm:moderate}.
+
+\section{Relative tails and the extreme processes}\label{sec:moderate}
+\subsection{A lattice estimate}
+Write $\phi(t)=e^{-t^2/2}/\sqrt{2\pi}$. We use
+\begin{equation}\label{eq:mills}
+ \frac{x}{1+x^2}\phi(x)\le\cbar(x)\le\frac{\phi(x)}x
+ \quad(x>0),\qquad
+ \frac{\phi(x)}{\cbar(x)}\ll 1+|x|\quad(x\in\R).
+\end{equation}
+For the upper bound majorize the integrand by $t\phi(t)/x$ and
+integrate. Integration by parts of $\phi(t)=-\phi'(t)/t$ bounds
+the remainder by $\cbar(x)/x^2$ for the lower bound. On $x\le1$
+the last assertion follows from $\cbar(x)\ge\cbar(1)>0$.
+
+\begin{lemma}\label{lem:stirling}
+Let $Z$ have Poisson mean $r\to\infty$, $\sigma=\pm1$,
+$-1\le x=o(r^{1/6}(\log r)^{1/3})$. Then, uniformly,
+\[
+ \Pp(\sigma(Z-r)>x\sqrt r)
+ =(1+o(1))\cbar(x)\exp\left(\frac{\sigma x^3}{6\sqrt r}\right).
+\]
+Either convention at an integer threshold gives the same asymptotic.
+\end{lemma}
+\begin{proof}
+At a lattice point $z=\sigma(j-r)/\sqrt r$ with
+$|z|\le |x|+r^{1/12}+1$, the integer $j$ lies in $[r/2,2r]$
+for large $r$. Stirling's formula with logarithmic error $O(1/j)$
+gives
+\begin{align}
+ \log \Pp(Z=j)
+ &=-rI(1+\sigma z/\sqrt r)-\tfrac12\log(2\pi j)+O(r^{-1})\notag\\
+ &=\log\bigl(\phi(z)/\sqrt r\bigr)+\frac{\sigma z^3}{6\sqrt r}
+  +O\left(\frac{1+|z|}{\sqrt r}+\frac{z^4}{r}\right).\label{eq:pmf}
+\end{align}
+Indeed $I(1+w)=w^2/2-w^3/6+O(w^4)$ for $|w|\le1/2$
+by integrating the expansion of $\log(1+w)$. On
+$x<z\le h=x+r^{1/12}$ the remainder is $o(1)$ and replacing
+$z^3$ by $x^3$ costs $O((1+|x|+r^{1/12})^2r^{-5/12})=o(1)$
+in the logarithm. The Riemann sum of $\phi$ with mesh $1/\sqrt r$
+on this interval differs from its integral by
+$O(\phi(x)/\sqrt r)$, by monotonicity on either side of zero and
+$x\ge-1$. This is $o(\cbar(x))$ by \eqref{eq:mills}.
+
+For $z>h$ the exponential Markov bound, at parameter
+$\log(1+\sigma h/\sqrt r)$ in the original variable, gives
+\[
+ \Pp(\sigma(Z-r)>h\sqrt r)\le
+ \exp\left(-h^2/2+\sigma h^3/(6\sqrt r)+O(h^4/r)\right).
+\]
+Here $h^2-x^2\ge r^{1/6}-2r^{1/12}$ and
+$(h^3-x^3)/\sqrt r=o(1)$. Hence both the Poisson remainder
+relative to the asserted main term and the omitted Gaussian tail
+relative to $\cbar(x)$ tend to zero. Including a single boundary
+point changes the sum by a negligible relative amount.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:moderate}]
+Take $u=(T/\log T)^{1/3}$, so $u\log u\sim H/3$,
+$u\sqrt H=\sqrt T$, and $r=m_y=m+O(\log T)$ by
+\eqref{eq:mertens}. Sandwich the joint event using
+\eqref{eq:couple}. In either bound the independent standardized
+thresholds are
+\[
+ x_i'=x_i\sqrt{m/r}+\sigma_i(m-r)/\sqrt r
+             \ \pm C u/\sqrt r .
+\]
+They satisfy $(1+x_i)|x_i'-x_i|=o(1)$ uniformly, including
+$x_i=0$. In particular $x_i'\ge-1$ eventually. Integrating the
+logarithmic derivative bounded in \eqref{eq:mills} and comparing
+the cubic terms gives
+\[
+ \cbar(x_i')\sim\cbar(x_i),\qquad
+ (x_i')^3/\sqrt r-x_i^3/\sqrt m=o(1).
+\]
+The product in \eqref{eq:tails} is $\exp(-o(H))$ by
+\eqref{eq:mills} and fixed $k$. The error in \eqref{eq:couple}
+is negligible relative to it. Lemma~\ref{lem:stirling} and
+independence give the result. The Gaussian limit follows by applying
+the same comparison to each fixed real threshold, changing the sign
+and taking complements for negative thresholds and using
+inclusion-exclusion. Equivalently the Poisson central limit theorem
+and the $o(\sqrt T)$ coupling give the joint limit directly.
+\end{proof}
+
+\subsection{Counting the exceedances}
+\begin{proof}[Proof of Theorem~\ref{thm:gumbel}]
+Write $L=\log M$, $b=b_M(z)$. For fixed $z$,
+\[
+ b^2=2L+2z-\log L-\log(4\pi)+O_z((\log L)^2/L).
+\]
+Thus $M\cbar(b)\to e^{-z}$ by \eqref{eq:mills}. Put
+$x=b+\sigma b^2/(6\sqrt m)$, so $x\sim b$ and $x=o(\sqrt H)$.
+We have
+\[
+ -\frac{x^2-b^2}{2}+\frac{\sigma x^3}{6\sqrt m}=O(b^4/m)=o(1).
+\]
+By Theorem~\ref{thm:moderate}, any fixed $j$ distinct columns
+satisfy their prescribed signed exceedances jointly with probability
+$M^{-j}(\prod_{i=1}^j e^{-z_i}+o(1))$, uniformly in the assignment.
+With uncorrected thresholds in the stated critical regime the
+cubic term tends to the logarithm of \eqref{eq:critical}.
+
+For each sign and label use disjoint bins $(z_i,z_{i+1}]$, ending
+with $(z_h,\infty)$, as differences of the nested exceedance events.
+The thresholds are increasing on the finite range of levels used
+for all sufficiently large $M$. The two signs on one column
+are disjoint there. Taking finite differences shows that for any
+fixed allocation of bins to distinct columns the probability is
+\[
+ M^{-j}\left(\prod_i \nu_i^{j_i}+o(1)\right),
+\]
+where $j_i$ is the allocation size in bin $i$, $j=\sum_i j_i$
+and $\nu_i$ is its proposed intensity integral. For the mixed
+falling factorial moment of the bin counts, within each label
+we must use distinct edges. Different labels may use the same edge.
+With $j_a$ allocations of label $a$, the number of ordered choices
+is $\prod_a(M)_{j_a}\sim M^j$, where $(M)_s=M(M-1)\cdots(M-s+1)$.
+This proves convergence of every mixed factorial moment to
+$\prod_i\nu_i^{j_i}$.
+
+For clarity, let $D_i$ be the bin counts and prescribe nonnegative
+integers $d_i$. On $D_i\ge d_i$ for all $i$ multiply
+$\prod_i\binom{D_i}{d_i}$ by the alternating binomial sum through
+order $h$ for $\sum_i(D_i-d_i)$, and use zero otherwise. Even and
+odd orders bound the indicator of $D_i=d_i$ for all $i$ from
+above and below. By Vandermonde and
+$\binom{D}{d}\binom{D-d}{t}=(D)_{d+t}/(d!\,t!)$ the limiting
+expectation of this polynomial is
+\[
+ \prod_i\frac{\nu_i^{d_i}}{d_i!}
+ \sum_{j=0}^h\frac{(-\sum_i\nu_i)^j}{j!}.
+\]
+Letting $h$ tend to infinity gives the independent Poisson masses.
+Their sum is one. For the mass functions $p_M,p$ of the vector of bin
+counts and its limit, $\min(p_M,p)\to p$ pointwise and is bounded by
+$p$. Thus $\sum|p_M-p|=2-2\sum\min(p_M,p)\to0$. Summing the appropriate
+bins contracts this distance, giving the asserted process counts.
+Taking both counts zero yields the displayed window probability.
+\end{proof}
+
+\section{Large deviations on arbitrary graphs}\label{sec:large}
+For the large-graph regime take $u=T/\sqrt{\log T}$. Then
+$y=Q^{o(1)}\to\infty$, $u=o(T)$ and $u\log u/T\to\infty$.
+Hence the failure probability in \eqref{eq:couple} is
+$o(e^{-AT})$ for every fixed $A>0$. For $c>1$ let $B_c(X)$
+denote $X>cm$, and for $0<c<1$ let it denote $X<cm$.
+
+\begin{lemma}\label{lem:tilt}
+Let $S$ be either a Poisson variable of mean $m+o(T)$ or a sum
+of independent Bernoulli variables with probabilities $p_j$ satisfying
+\[
+ \sum_jp_j=m+o(T),\qquad\sum_jp_j^2=o(T).
+\]
+For any fixed $c>0$, $c\ne1$, and any deterministic $o(T)$ shift
+of the threshold, the probability of $B_c(S)$ with that shift is
+$\exp(-m I(c)+o(T))$. The estimate is uniform whenever the error
+bounds in the hypotheses are uniform.
+\end{lemma}
+\begin{proof}
+Write $K(t)=\log\E e^{tS}$ for fixed real $t$. In both cases
+\begin{equation}\label{eq:tilt}
+ K(t)=m(e^t-1)+o(T),\qquad K'(t)=m e^t+o(T),\qquad
+ 0\le K''(t)=O_t(T).
+\end{equation}
+For the Bernoulli case use $\log(1+p(e^t-1))=p(e^t-1)+O_t(p^2)$
+uniformly on $[0,1]$. The tilted probability
+$p e^t/(1+p(e^t-1))$ is $p e^t+O_t(p^2)$, and the corresponding
+variance is at most that probability. The denominators are at least
+$\min(1,e^t)$. For Poisson the tilted variable is again Poisson with
+mean multiplied by $e^t$.
+
+The exponential bound at $t=\log c$ gives the upper estimate on
+either side. For the lower estimate choose $c'>0$ further out on
+the desired side and $0<\epsilon<|c'-c|/2$. Under the law with
+density $e^{tS-K(t)}$, $t=\log c'$, the band
+$|S-c'm|\le\epsilon m$ has probability $1-o(1)$ by
+\eqref{eq:tilt} and Chebyshev. It lies inside the shifted event
+eventually. Changing measure back gives the lower bound
+\[
+ (1-o(1))\exp\{-mI(c')-|t|\epsilon m+o(T)\}.
+\]
+Let $\epsilon\downarrow0$ and then $c'\to c$.
+\end{proof}
+
+In particular for distinct columns $X,X'$ and $a=\lambda I(c)$,
+Proposition~\ref{prop:couple} and Lemma~\ref{lem:tilt} imply
+\begin{equation}\label{eq:twold}
+ \Pp(B_c(X))=\exp(-aT+o(T)),\qquad
+ \Pp(B_c(X),B_c(X'))=\exp(-2aT+o(T)).
+\end{equation}
+Indeed the bounds with thresholds shifted by $\pm Cu$ have these
+rates for the independent Poisson variables. Subtracting the
+failure probability preserves the lower bound at this scale.
+
+\subsection{A typical center}
+Fix in advance a vertex $v$ and a type for a prospective neighbor.
+For a realized value at $v$, let $p_\ell(v)$ be the probability of
+a local hit for one fixed label with the center polynomial reduced
+modulo $\ell$ and the prospective neighbor uniform in its local
+coset. This is a function of the center alone. We allow it to
+vanish at some primes.
+
+\begin{lemma}\label{lem:center}
+With probability $1-O(T^{-4/3})$ over $v$, simultaneously for all
+neighbor types and labels,
+\begin{equation}\label{eq:good}
+ \left|\sum_{\ell\in\calP}p_\ell(v)-m\right|\le T^{2/3}.
+\end{equation}
+On every such center, uniformly in all its incident edges,
+\[
+ \Pp(B_c(X_{e,a})\mid t_v)=\exp(-\lambda I(c)T+o(T)).
+\]
+\end{lemma}
+\begin{proof}
+For the ideal center, the $p_\ell$ are independent, bounded by
+$C/\ell$ and have means $\lambda/\ell+O(\ell^{-2})$, all by
+Proposition~\ref{prop:word}. Their sum has mean $m+O(\log T)$
+by \eqref{eq:mertens} and variance $O(\sum\ell^{-2})=O(1)$.
+For the actual center, apply Proposition~\ref{prop:level} to one
+and two primes. For example, after subtracting the ideal means,
+the second moment of the sum of the differences changes by at
+most $O(y^{2C+2}Q^{-1/2})=o(1)$, by expansion into bounded tests
+on products up to $y^2$. Thus the second moment about the
+\emph{ideal} mean is bounded. Chebyshev gives \eqref{eq:good}
+after a union over a fixed list. Now use the frozen version of
+Proposition~\ref{prop:couple} and Lemma~\ref{lem:tilt}, since
+$\sum p_\ell(v)^2=O(1)$ for every center. The superexponentially
+small exceptional probability holds for each frozen value.
+\end{proof}
+
+\subsection{The intermediate regime}
+Now let $L=\log M\to\infty$ with $L=o(T)$, and use
+$u=L/\sqrt{\log L}$. The failure probability in
+\eqref{eq:couple} is $o(e^{-AL})$ for every fixed $A>0$
+and the displacement $O(u)$ is $o(\sqrt{mL})$.
+Repeat the proof of Lemma~\ref{lem:center} using tolerance
+$L^{2/3}$ in place of $T^{2/3}$. The exceptional probability
+is $O(L^{-4/3})$, since the displacement of the ideal mean
+is $O(\log L)$ by \eqref{eq:mertens}.
+
+For a Poisson sum or the conditional Bernoulli sum with such a
+center, write $r$ for its mean. Thus $r=m+O(L^{2/3})=m+o(\sqrt{mL})$ and in
+the Bernoulli case $\sum p_j^2=O(1)$. For fixed $z\in\R$ put
+$t=z\sqrt{L/m}$. Uniformly as $t\to0$ the same computations as
+in Lemma~\ref{lem:tilt} give
+\begin{align*}
+ K(t)-tm&=(r-m)t+rt^2/2+O(r|t|^3+t^2)
+           =z^2 L/2+o(L),\\
+ K'(t)&=r+rt+O(rt^2+|t|)
+           =m+z\sqrt{mL}+o(\sqrt{mL}),\qquad K''(t)=O(m).
+\end{align*}
+Indeed the error in replacing each logarithm by $p_j(e^t-1)$
+is $O(p_j^2 t^2)$ and in the tilted mean it is $O(p_j^2|t|)$.
+For the event $\sigma(S-m)>s\sqrt{mL}+o(\sqrt{mL})$ use
+$z=\sigma s$ in the exponential upper bound. For the reverse bound
+take $z=\sigma s'$ for $s'>s$ and a band of radius
+$\epsilon\sqrt{mL}$ around $m+z\sqrt{mL}$, with
+$0<\epsilon<(s'-s)/2$. The tilted probability of the band tends to
+one since $O(m)/(mL)=o(1)$. Changing back and taking
+$\epsilon\downarrow0$, $s'\downarrow s$ gives probability
+$\exp(-s^2 L/2+o(L))$. This proves the analogues of
+\eqref{eq:twold} and the conditional assertion of
+Lemma~\ref{lem:center} with speed $L$ and rate $s^2/2$.
+
+\subsection{The two graph branches}
+We isolate the argument that upgrades a marginal rate to a law for
+the number of successes. An edge test here is a deterministic
+function of its two sampled vertices.
+
+\begin{lemma}[A finite graph bound]\label{lem:graph}
+Let $D$ count successful edges under independent vertex sampling.
+Each test depends only on its own endpoints.
+Assume that each edge succeeds with probability at least $l>0$
+and that two distinct incident edges succeed together with probability
+at most $J\ge0$. Choose a maximum-degree vertex $v$ before sampling. For each
+incident edge $e$ assume
+$\Pp_{t_v}(\Pp(e\text{ succeeds}\mid t_v)<l)\le\epsilon$.
+The exceptional sets may differ between edges. For every real $0<K\le M$,
+\begin{equation}\label{eq:finite}
+ \Pp(D\le Kl/4)\le\frac{8}{Kl}+2\epsilon+\frac{8KJ}{M l^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $\Delta$ for the maximum degree. If $\Delta\le K$, disjoint
+edges are independent and there are at most $2MK$ ordered pairs
+of distinct incident edges. Consequently
+\[
+ \E D\ge Ml,\qquad \Var D\le \E D+2MKJ.
+\]
+Since $Kl/4\le\E D/2$, Chebyshev gives the bound
+$4/(Ml)+8KJ/(Ml^2)$.
+
+Otherwise expose the chosen center. The expected number of incident
+edges for which the conditional probability falls below $l$ is at
+most $\epsilon\Delta$. By Markov, except with probability $2\epsilon$
+at least half the leaves pass this test. The graph is simple, so the
+leaves are distinct and their incident tests are conditionally
+independent. At such a center the number of successes on this star
+has conditional mean at least $\Delta l/2$ and variance at most the
+mean. The conditional probability of at most $Kl/4$ successes is
+at most four divided by the mean, hence at most $8/(Kl)$.
+Averaging and using that these successes are counted in $D$ proves
+\eqref{eq:finite}.
+\end{proof}
+
+Suppose now that $B\to\infty$, $\log M/B\to b>0$ and the marginal
+probabilities are $\exp(-aB+o(B))$ uniformly, where $a\ge0$.
+Assume an upper bound $J=\exp(-2aB+o(B))$ on the incident pairs,
+and that one can take $l=\exp(-aB-o(B))$ and $\epsilon=o(1)$
+in Lemma~\ref{lem:graph}. Then
+\begin{equation}\label{eq:abund}
+ \log(1+D)/B\longrightarrow(b-a)_+\qquad\text{in probability}.
+\end{equation}
+Indeed $\E D=\exp((b-a)B+o(B))$ gives the upper bound by Markov
+and also $\Pp(D>0)\to0$ if $a>b$. For $a\ge b$ nonnegativity
+suffices for the lower bound. For $a<b$ fix $0<\eta<b-a$ and choose
+$K=M e^{-\eta B}$. The first and last terms of \eqref{eq:finite}
+are $\exp(-(b-a-\eta)B+o(B))$ and $\exp(-\eta B+o(B))$.
+Thus $\Pp(D>Kl/4)\to1$. This gives existence with probability
+tending to one, and letting $\eta\downarrow0$ proves \eqref{eq:abund}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:large} and Corollary~\ref{cor:abundance}]
+Fix a label. By \eqref{eq:twold} and Lemma~\ref{lem:center},
+the large-graph estimates supply the hypotheses of \eqref{eq:abund}
+with $(B,b,a)=(T,\beta,\lambda I(c))$. The intermediate estimates
+supply them with $(B,b,a)=(L,1,s^2/2)$. This proves both count limits.
+
+For intermediate sizes take $s$ just below and just above $\sqrt2$.
+Existence and absence of successes squeeze each signed maximum.
+In the large regime use two thresholds above one on opposite sides
+of the upper root. When $\beta<\lambda$, take two thresholds in
+$(0,1)$ straddling the lower root. When $\beta\ge\lambda$, every
+$c\in(0,1)$ satisfies $\lambda I(c)<\beta$. Thus with probability
+tending to one the normalized minimum lies in $[0,c)$, proving the
+zero limit. A finite union bound handles all labels and signs.
+\end{proof}
+
+\section{Verification scope}\label{sec:formal}
+
+The results are unconditional. The Lean development formalizes
+the deductions from the following classical data. It works over
+the actual finite parameter sets with the uniform product law.
+The proofs about varieties and their cohomology in
+Section~\ref{sec:arithmetic} are the mathematical justification for
+the inputs, outside the formalization.
+
+\paragraph{Arithmetic dictionary.}
+At each extension degree, \code{Family.Arithmetic} supplies integral
+real polynomials, paired Weil data with the trace bound, positive
+orders, and \code{Surface.ArtinTate}. The last is the unsimplified
+product of four factors per pair divided on the order side by
+$Q^{g_vg_w}$, required only for disjoint trace lists. No value of
+the order is inferred at a coincidence. For simultaneous reductions
+one can take the ring of integers in a common splitting field at
+that level and choose one residue field over each auxiliary prime.
+The input \code{Site} gives a symplectic coordinate system and a
+similitude whose characteristic polynomial agrees with the reduction
+at each parameter. Such coordinates
+exist by splitting off a symplectic plane. These data precede
+the choice of a graph.
+
+\paragraph{Geometric estimate.}
+The predicate \code{Tower.Geometry} asks for a common constant in
+the one-type estimate of Proposition~\ref{prop:level} eventually,
+at each squarefree modulus and for tests of absolute value at most
+one that depend only on characteristic polynomials. Graphs and
+edge events do not occur in the estimate. The passage to many
+vertices, the exceptional-set bound, the approximation on entire
+words and the extreme laws are deductions. The cofinal index in
+\code{Family.n} discards finitely many small fields to ensure the
+parameter sets are nonempty.
+
+\medskip
+\noindent\textbf{Selected declarations.}
+Omit the common prefix \code{ProductBr}. Each row names entry points
+or intermediate results for the indicated argument.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.30\linewidth}@{\hspace{0.025\linewidth}}p{0.675\linewidth}@{}}
+\hline
+\textbf{Argument} & \textbf{Lean 4.24.0 declarations}\\
+\hline
+Parameters and orders &
+\raggedright\code{Family.Arithmetic.point}, \code{Article.omega},
+\code{Article.marks}, \code{Family.Arithmetic.includes_p}\tabularnewline
+Resultant and traces &
+\raggedright\code{Surface.four_factors}, \code{Sylvester.root_product},
+\code{Surface.integral_order}, \code{Form.trace_spec}\tabularnewline
+Coset counts &
+\raggedright\code{Form.extend}, \code{Form.degree_hit}, \code{Form.plane_lower},
+\code{Quadratic.balance}, \code{Form.frozen}, \code{Form.regular}\tabularnewline
+Prime words &
+\raggedright\code{Study.multi_vertex}, \code{Study.fixed_zero}, \code{Study.zero},
+\code{Block.kubilius}, \code{Window.Valid.sieve}\tabularnewline
+Coupling and tails &
+\raggedright\code{Joint.attained}, \code{Study.sandwich},
+\code{Study.coupled_center}, \code{Normal.stirling_relative}\tabularnewline
+Theorem~\ref{thm:moderate} &
+\raggedright\code{Tower.tails}, \code{Tower.gaussian_cdf},
+\code{Tower.totals}, \code{Tower.colors}\tabularnewline
+Theorem~\ref{thm:gumbel} &
+\raggedright\code{Regime.factorial}, \code{Falling.Mixed.inversion},
+\code{Tower.process}, \code{Tower.critical_process}, \code{Tower.gumbel},
+\code{Tower.corrected_window}, \code{Tower.critical_window}\tabularnewline
+Star and variance bounds &
+\raggedright\code{Tilt.System.rate}, \code{Study.rare_center},
+\code{Run.uniform}, \code{Study.Estimates.one_center},
+\code{Study.Estimates.graph}\tabularnewline
+Theorem~\ref{thm:large} and Corollary~\ref{cor:abundance} &
+\raggedright\code{Tower.large}, \code{Tower.joint_limits}, \code{Tower.intermediate},
+\code{Tower.abundance}, \code{Tower.intermediate_abundance}\tabularnewline
+\hline
+\end{tabular}
+\end{center}
+
+Lean counts compatible Gram forms using the quotient dual in
+Lemma~\ref{lem:frame}. It also proves Witt extension
+and the multiplier determinant internally. For Poisson variables it uses
+finite caps above the tested thresholds and sums the exact remaining
+mass at the cap. For the lattice estimate it uses Mathlib's Stirling
+limit, requiring only an $o(1)$ logarithmic remainder. For inversion
+it truncates the binomial expansions coordinate by coordinate. In
+the change of measure it bounds the two sides of the tilted band using
+two nearby exponential parameters. The argument therefore needs no
+differentiated limit of a moment generating function.
+
+\code{Conventions.lean} records the conventions and imports the proofs.
+\code{Check.lean} lists named statements and their dependencies.
+\code{Kernel.lean} replays project declarations against the library
+imports at trust level zero. The accompanying verification guide
+describes how to reproduce both checks.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Deligne}
+P.~Deligne, \emph{La conjecture de Weil. II},
+\href{https://doi.org/10.1007/BF02684342}{Publ. Math. IH\'ES
+\textbf{52} (1980), 137--252}.
+
+\bibitem{ELS}
+D.~El-Baz, D.~Loughran and E.~Sofos,
+\emph{Multivariate normal distribution for integral points on varieties},
+\href{https://arxiv.org/abs/2001.10970v2}{arXiv:2001.10970v2}.
+
+\bibitem{Geisser}
+T.~H.~Geisser, \emph{Brauer and N\'eron--Severi groups of surfaces
+over finite fields},
+\href{https://arxiv.org/abs/2401.03709v1}{arXiv:2401.03709v1}.
+
+\bibitem{Gor}
+O.~Gorodetsky, \emph{A Kubilius model for sieve-theoretic sequences},
+\href{https://arxiv.org/abs/2608.14190v1}{arXiv:2608.14190v1}.
+
+\bibitem{Hall}
+C.~Hall, \emph{Big symplectic or orthogonal monodromy modulo $\ell$},
+\href{https://arxiv.org/abs/math/0608718v2}{arXiv:math/0608718v2}.
+
+\bibitem{KowI}
+E.~Kowalski, \emph{The large sieve, monodromy and zeta functions of
+curves}, \href{https://arxiv.org/abs/math/0503714v1}{arXiv:math/0503714v1}.
+
+\bibitem{KowII}
+E.~Kowalski, \emph{The large sieve, monodromy and zeta functions of
+algebraic curves, II. Independence of the zeros},
+\href{https://arxiv.org/abs/0807.2118v1}{arXiv:0807.2118v1}.
+
+\bibitem{MZ}
+B.~Mehrdad and L.~Zhu,
+\emph{Moderate and large deviations for the Erd\H os--Kac theorem},
+\href{https://arxiv.org/abs/1311.6180v3}{arXiv:1311.6180v3}.
+
+\bibitem{Milne68}
+J.~S.~Milne, \emph{The Tate--\v Safarevi\v c group of a constant abelian
+variety}, \href{https://www.jmilne.org/math/articles/1968b.pdf}{Invent.
+Math. \textbf{6} (1968), 91--105}.
+
+\bibitem{Milne75}
+J.~S.~Milne, \emph{On a conjecture of Artin and Tate},
+\href{https://www.jmilne.org/math/articles/1975a.html}{Ann. of Math.
+(2) \textbf{102} (1975), 517--533}.
+
+\bibitem{Yui}
+N.~Yui, \emph{The arithmetic of the product of two algebraic curves
+over a finite field},
+\href{https://doi.org/10.1016/0021-8693(86)90018-9}{J. Algebra
+\textbf{98} (1986), 102--142}.
+\href{https://doi.org/10.1016/0021-8693(87)90156-6}{Erratum,
+\textbf{109} (1987), 561}.
+\end{thebibliography}
+\end{document}
